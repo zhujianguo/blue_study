@@ -279,6 +279,8 @@ class _CharacteristicPanel extends StatelessWidget {
           const Divider(height: 1),
           const SizedBox(height: 12),
           SelectableText(
+            // 内部滚动位置使用独立的键，避免读到服务卡片保存的展开状态。
+            key: PageStorageKey(('uuid', characteristic.id)),
             characteristic.uuid,
             style: theme.textTheme.bodyMedium?.copyWith(
               fontFamily: 'monospace',
@@ -323,6 +325,7 @@ class _CharacteristicPanel extends StatelessWidget {
             Text('最近值（HEX）', style: theme.textTheme.labelMedium),
             const SizedBox(height: 4),
             SelectableText(
+              key: PageStorageKey(('value', characteristic.id)),
               value.isEmpty ? '空值' : _formatHex(value),
               style: theme.textTheme.bodyMedium?.copyWith(
                 fontFamily: 'monospace',

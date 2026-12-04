@@ -9,6 +9,8 @@ import 'ble_manager.dart';
 
 /// 将 FlutterBluePlus 的事件和数据转换为应用使用的 BLE 模型。
 final class FlutterBluePlusManager implements BleManager {
+  static const _scanServiceIds = ['1826', 'FFF0', 'FEE0'];
+
   static const _commercialLicense = bool.fromEnvironment(
     'BLE_COMMERCIAL_LICENSE',
   );
@@ -53,6 +55,20 @@ final class FlutterBluePlusManager implements BleManager {
       print('广播名称: ${result.advertisementData.advName}');
       print('Service UUID: ${result.advertisementData.serviceUuids}');
       print('Manufacturer Data: ${result.advertisementData.manufacturerData}');
+      // msd 的前两个字节是按小端顺序排列的厂商 ID。
+      final manufacturerHex = result.advertisementData.msd
+          .map(
+            (bytes) => bytes
+                .map(
+                  (byte) =>
+                      byte.toRadixString(16).padLeft(2, '0').toUpperCase(),
+                )
+                .join(' '),
+          )
+          .join(' | ');
+      debugPrint(
+        'Manufacturer Data (MSD HEX): ${manufacturerHex.isEmpty ? '无' : manufacturerHex}',
+      );
       print('Service Data: ${result.advertisementData.serviceData}');
       print('是否可连接: ${result.advertisementData.connectable}');
       print('--------------------------------------');
@@ -65,6 +81,8 @@ final class FlutterBluePlusManager implements BleManager {
   Future<void> startScan({required Duration timeout}) => _withPermissionErrors(
     () => FlutterBluePlus.startScan(
       timeout: timeout,
+      // 广播中包含任一服务 UUID 的设备都会出现在扫描结果中。
+      withServices: _scanServiceIds.map(Guid.new).toList(),
       continuousUpdates: true,
       // 对重复广播按设备采样，以减轻持续更新 RSSI 的开销。
       continuousDivisor: 4,

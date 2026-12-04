@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:ble_study/app/ble_study_app.dart';
 import 'package:ble_study/data/ble/ble_manager.dart';
 import 'package:ble_study/domain/models/ble_models.dart';
+import 'package:ble_study/ui/features/ble_device/view_models/ble_device_view_model.dart';
+import 'package:ble_study/ui/features/ble_device/views/ble_device_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -67,6 +69,50 @@ void main() {
     await tester.tap(find.text('停止扫描'));
     await tester.pumpAndSettle();
     expect(bleManager.scanning, isFalse);
+  });
+
+  testWidgets('GATT text stays selectable while the device page updates', (
+    tester,
+  ) async {
+    final bleManager = _FakeBleManager();
+    final viewModel = BleDeviceViewModel(bleManager, _FakeBleManager.device);
+    addTearDown(bleManager.dispose);
+    addTearDown(viewModel.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.android),
+        home: BleDevicePage(viewModel: viewModel),
+      ),
+    );
+    await viewModel.connect();
+    await tester.pumpAndSettle();
+    await viewModel.setNotifications(_FakeBleManager.characteristic, true);
+    await tester.pumpAndSettle();
+
+    final uuid = find.text(_FakeBleManager.characteristic.uuid);
+    await tester.longPress(uuid);
+    await tester.pumpAndSettle();
+    expect(find.text('Copy'), findsOneWidget);
+
+    bleManager.values.add([0xAB]);
+    await tester.pumpAndSettle();
+    expect(find.text('AB'), findsOneWidget);
+
+    await tester.tap(find.text('180F'));
+    await tester.pumpAndSettle();
+    expect(uuid, findsNothing);
+    await tester.tap(find.text('180F'));
+    await tester.pumpAndSettle();
+    expect(uuid, findsOneWidget);
+
+    await tester.longPress(find.text('AB'));
+    await tester.pumpAndSettle();
+    expect(find.text('Copy'), findsOneWidget);
+    await bleManager.disconnect(_FakeBleManager.device.id);
+    await tester.pumpAndSettle();
+    expect(uuid, findsNothing);
+    expect(find.text('Copy'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 }
 
