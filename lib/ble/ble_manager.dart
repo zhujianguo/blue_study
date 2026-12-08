@@ -1,4 +1,4 @@
-import '../../domain/models/ble_models.dart';
+import '../domain/models/ble_models.dart';
 
 /// 页面调用的 BLE 接口，涵盖适配器状态、扫描、单设备连接和 GATT 操作。
 abstract interface class BleManager {

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../../../../data/ble/ble_manager.dart';
+import '../../../../ble/ble_manager.dart';
 import '../../../../domain/models/ble_models.dart';
 
 /// 管理单台设备的页面状态，协调连接、服务发现和 GATT 特征操作。

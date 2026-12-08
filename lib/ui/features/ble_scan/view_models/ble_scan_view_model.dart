@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../../../../data/ble/ble_manager.dart';
+import '../../../../ble/ble_manager.dart';
 import '../../../../domain/models/ble_models.dart';
 
 /// 把蓝牙适配器、扫描状态和设备结果整理成扫描页需要的数据。

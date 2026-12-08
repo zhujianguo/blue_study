@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../data/ble/ble_manager.dart';
+import '../ble/ble_manager.dart';
 import '../domain/models/ble_models.dart';
 import '../ui/features/ble_device/view_models/ble_device_view_model.dart';
 import '../ui/features/ble_device/views/ble_device_page.dart';

@@ -31,10 +31,9 @@ fvm flutter run -d <设备ID>
 lib/
 ├── main.dart                          # Flutter 入口
 ├── app/                              # 应用配置和依赖组装
+├── ble/                              # 蓝牙管理接口和 FlutterBluePlus 实现
 ├── domain/
 │   └── models/                       # 设备、扫描状态和 GATT 模型
-├── data/
-│   └── ble/                          # 蓝牙管理接口和 FlutterBluePlus 实现
 └── ui/features/
     ├── ble_scan/
     │   ├── view_models/              # 扫描状态和操作

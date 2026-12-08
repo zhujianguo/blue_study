@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:ble_study/app/ble_study_app.dart';
-import 'package:ble_study/data/ble/ble_manager.dart';
+import 'package:ble_study/ble/ble_manager.dart';
 import 'package:ble_study/domain/models/ble_models.dart';
 import 'package:ble_study/ui/features/ble_device/view_models/ble_device_view_model.dart';
 import 'package:ble_study/ui/features/ble_device/views/ble_device_page.dart';

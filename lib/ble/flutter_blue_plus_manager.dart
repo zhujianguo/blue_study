@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 
-import '../../domain/models/ble_models.dart';
+import '../domain/models/ble_models.dart';
 import 'ble_manager.dart';
 
 /// 将 FlutterBluePlus 的事件和数据转换为应用使用的 BLE 模型。
@@ -127,7 +127,7 @@ final class FlutterBluePlusManager implements BleManager {
         () => device.connect(
           license: _commercialLicense ? License.commercial : License.nonprofit,
           timeout: const Duration(seconds: 15),
-          mtu: null,
+          mtu: 150,
         ),
       );
       if (attempt.cancelled) {
