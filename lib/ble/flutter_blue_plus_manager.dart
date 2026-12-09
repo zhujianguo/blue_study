@@ -40,6 +40,7 @@ final class FlutterBluePlusManager implements BleManager {
   @override
   Stream<bool> get isScanning => FlutterBluePlus.isScanning.distinct();
 
+  // 空闲时用 onScanResults 避免新监听者收到上一轮已结束的扫描结果。
   @override
   @override
   Stream<List<BleDevice>> get scanResults => FlutterBluePlus.onScanResults.map((
@@ -81,7 +82,7 @@ final class FlutterBluePlusManager implements BleManager {
   Future<void> startScan({required Duration timeout}) => _withPermissionErrors(
     () => FlutterBluePlus.startScan(
       timeout: timeout,
-      // 广播中包含任一服务 UUID 的设备都会出现在扫描结果中。
+      // 按广播中的服务 UUID 过滤，无需先连接设备发现服务。
       withServices: _scanServiceIds.map(Guid.new).toList(),
       continuousUpdates: true,
       // 对重复广播按设备采样，以减轻持续更新 RSSI 的开销。
@@ -127,6 +128,7 @@ final class FlutterBluePlusManager implements BleManager {
         () => device.connect(
           license: _commercialLicense ? License.commercial : License.nonprofit,
           timeout: const Duration(seconds: 15),
+          // Android 在连接后请求 150 字节的 ATT MTU，实际值由链路协商。
           mtu: 150,
         ),
       );
@@ -145,6 +147,7 @@ final class FlutterBluePlusManager implements BleManager {
     final device = BluetoothDevice.fromId(deviceId);
     final attempt = _connectionAttempt;
     if (attempt != null && attempt.device == device) {
+      // 连接可能仍在等待旧设备断开，先标记取消以阻止后续连接请求。
       attempt.cancelled = true;
     }
     await _disconnectDevice(device);
@@ -172,6 +175,7 @@ final class FlutterBluePlusManager implements BleManager {
     }
     final session = _getGattSession(device);
     final primaryServices = await device.discoverServices(
+      // 由页面按需重新发现服务，跳过插件额外订阅 Service Changed 的操作。
       subscribeToServicesChanged: false,
     );
     // 服务发现期间设备可能断开。只接受当前连接会话的结果。
@@ -289,6 +293,7 @@ final class FlutterBluePlusManager implements BleManager {
   }
 
   void _clearGattSession(_GattSession session) {
+    // 旧连接的异步断开事件可能晚到，只清理该事件对应的当前会话。
     if (identical(_gattSession, session)) {
       _gattSession = null;
       session.characteristics.clear();

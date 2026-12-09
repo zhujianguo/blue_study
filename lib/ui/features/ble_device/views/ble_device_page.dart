@@ -420,6 +420,7 @@ Future<void> _writeValue(
       ],
     ),
   );
+  // 等待用户输入期间，设备可能断开或详情页可能已被移除。
   if (request == null || !context.mounted || !viewModel.isConnected) return;
   await viewModel.write(
     characteristic,

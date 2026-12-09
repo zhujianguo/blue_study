@@ -21,7 +21,7 @@ final class BleDevice {
     required this.connectable,
   });
 
-  /// 系统提供的设备标识，连接时使用。
+  /// 系统提供的设备标识，格式因平台而异，连接时使用原值。
   final String id;
 
   /// 广播或系统提供的设备名，设备未命名时可为空。
@@ -42,7 +42,7 @@ final class BleService {
     required Iterable<BleCharacteristic> characteristics,
   }) : characteristics = List.unmodifiable(characteristics);
 
-  /// 当前服务发现结果中的服务实例标识。
+  /// 当前服务发现结果中的实例标识，用于区分相同 UUID 的服务。
   final String id;
 
   /// 蓝牙协议中的服务类型标识。
@@ -63,6 +63,7 @@ final class BleCharacteristic {
   });
 
   /// 当前连接会话中的特征实例标识，供后续读写和订阅使用。
+  /// 重连后使用新发现的特征实例。
   final String id;
 
   /// 蓝牙协议中的特征类型标识。同一设备可有多个相同 UUID 的实例。
@@ -73,6 +74,8 @@ final class BleCharacteristic {
   final bool canWrite;
   final bool canWriteWithoutResponse;
   final bool canNotify;
+
+  /// 指示（Indicate）需要接收方确认收到，通知（Notify）无需确认。
   final bool canIndicate;
 }
 

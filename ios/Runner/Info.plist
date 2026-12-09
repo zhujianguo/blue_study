@@ -26,6 +26,7 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<!-- iOS 在请求蓝牙权限时向用户显示以下用途说明。 -->
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>用于扫描和连接附近的低功耗蓝牙设备，并读写设备特征。</string>
 	<key>UIApplicationSceneManifest</key>

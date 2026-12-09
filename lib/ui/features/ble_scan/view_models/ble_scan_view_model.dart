@@ -24,6 +24,8 @@ class BleScanViewModel extends ChangeNotifier {
   bool? get isSupported => _isSupported;
   BleAdapterState get adapterState => _adapterState;
   bool get isScanning => _isScanning;
+
+  /// 扫描进行中仍可选择设备。启动、停止或切换设备期间才锁定操作。
   bool get isBusy => _changingScan || _deviceOpen;
 
   // 适配器状态可能尚未读到。首次启动扫描时，插件可以按需请求权限。
@@ -50,6 +52,7 @@ class BleScanViewModel extends ChangeNotifier {
           _publish();
         }, onError: (Object error) => _report('读取蓝牙状态失败', error)),
         _bleManager.isScanning.listen((scanning) {
+          // 扫描超时由底层处理，结束时通过这个流更新页面。
           _isScanning = scanning;
           _publish();
         }, onError: (Object error) => _report('读取扫描状态失败', error)),
@@ -113,6 +116,7 @@ class BleScanViewModel extends ChangeNotifier {
   /// 恢复扫描页操作，并显示设备页退出时发生的断开错误。
   void finishDevice(String? cleanupError) {
     _deviceOpen = false;
+    // 停止扫描失败也会走到这里，未收到断开错误时保留已有提示。
     if (cleanupError != null) _error = cleanupError;
     _publish();
   }
@@ -143,6 +147,7 @@ class BleScanViewModel extends ChangeNotifier {
     for (final subscription in _subscriptions) {
       unawaited(subscription.cancel());
     }
+    // 启动或停止请求仍在执行时，由原请求处理收尾。
     if (_isScanning && !_changingScan) unawaited(_stopScan());
     super.dispose();
   }

@@ -94,6 +94,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Copy'), findsOneWidget);
 
+    // 模拟选中文字期间收到通知，覆盖特征值刷新引起的重建。
     bleManager.values.add([0xAB]);
     await tester.pumpAndSettle();
     expect(find.text('AB'), findsOneWidget);

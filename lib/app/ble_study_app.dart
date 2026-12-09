@@ -57,6 +57,7 @@ class _DeviceBrowserState extends State<_DeviceBrowser> {
     final route = MaterialPageRoute<void>(
       builder: (_) => BleDevicePage(viewModel: viewModel),
     );
+    // 路由弹出时立即开始断开，此时返回动画可能仍在播放。
     await Navigator.of(context).push(route);
     final cleanupError = await viewModel.close();
     _scan.finishDevice(cleanupError);

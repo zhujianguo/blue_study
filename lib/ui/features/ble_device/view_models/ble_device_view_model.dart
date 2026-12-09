@@ -31,12 +31,26 @@ class BleDeviceViewModel extends ChangeNotifier {
   int _session = 0;
   String? _error;
 
+  /// 当前设备的连接状态，包括连接中、已连接、断开中和已断开。
   BleConnectionState get connectionState => _connectionState;
+
+  /// 是否正在与设备建立 BLE 连接。
   bool get isConnecting => _connectionState == BleConnectionState.connecting;
+
+  /// 是否已建立 BLE 连接。此时 GATT 服务可能仍在发现中或尚未发现。
   bool get isConnected => _connectionState == BleConnectionState.connected;
+
+  /// 是否正在查询当前连接中的 GATT 服务及其特征。
   bool get isDiscovering => _isDiscovering;
+
+  /// 是否有页面操作正在执行，例如连接、发现服务、读写或切换通知订阅。
+  /// 为 `true` 时，其他连接或 GATT 操作会被忽略。
   bool get isBusy => _isBusy;
+
+  /// 当前连接中最近一次成功发现的 GATT 服务列表，断开时清空。
   List<BleService> get services => _services;
+
+  /// 当前可显示的错误提示。`null` 表示没有错误提示。
   String? get error => _error;
 
   /// 最近一次读取或收到的特征值。`null` 表示尚未收到数据。
@@ -88,6 +102,8 @@ class BleDeviceViewModel extends ChangeNotifier {
     });
   }
 
+  /// 查询当前连接中的 GATT 服务及其特征，允许连接成功后手动重试。
+  /// 查询失败时保留连接和已有的服务列表。
   Future<void> discoverServices() async {
     if (!isConnected) return;
     await _run('发现服务失败', _loadServices);
@@ -168,6 +184,7 @@ class BleDeviceViewModel extends ChangeNotifier {
     _publish();
     try {
       final services = await _bleManager.discoverServices(device.id);
+      // 设备断开或页面退出后，迟到的结果不应重新填充服务列表。
       if (!_isCurrent(session)) return;
 
       _services = List.unmodifiable(services);
@@ -217,6 +234,7 @@ class BleDeviceViewModel extends ChangeNotifier {
       !_closed && isConnected && session == _session;
 
   void _clearSession() {
+    // 先使进行中的异步操作失效，再释放当前连接的数据和监听。
     _session++;
     _services = const [];
     _values.clear();
@@ -255,6 +273,7 @@ class BleDeviceViewModel extends ChangeNotifier {
   /// 返回的错误文本可以显示在扫描页。
   Future<String?> close() async {
     if (_closed) return null;
+    // 清理开始后停止刷新页面，忽略断开期间到达的回调。
     _closed = true;
     final shouldDisconnect =
         _connectionState != BleConnectionState.disconnected;

@@ -11,6 +11,7 @@ class BleScanPage extends StatelessWidget {
     required this.onDeviceSelected,
   });
 
+  /// 由应用入口持有，进入设备详情后仍保留扫描列表。
   final BleScanViewModel viewModel;
 
   /// 由应用入口处理设备选择以及后续页面导航。
@@ -40,6 +41,7 @@ class BleScanPage extends StatelessWidget {
                         child: _ScanControls(viewModel: viewModel),
                       ),
                     ),
+                    // 停止扫描和断开设备都需要等待，期间仍显示进度提示。
                     if (viewModel.isBusy || scanning)
                       const SliverToBoxAdapter(
                         child: LinearProgressIndicator(semanticsLabel: '扫描状态'),
